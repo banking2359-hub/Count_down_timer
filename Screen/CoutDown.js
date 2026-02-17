@@ -1,24 +1,44 @@
 import { View, Text, StyleSheet, Pressable } from "react-native"
 import { useState, useEffect, useRef } from "react"
 const CountDown = () => {
-
+    const [isRunning, setIsRunning] = useState(false)
+    const lastTickRef = useRef(null)
+    const [elapsedTime, setElapsedTime] = useState(0)
+    const IntervalRef = useRef(null)
+    useEffect(() => {
+        if (isRunning) {
+            lastTickRef.current = Date.now()
+            IntervalRef.current = setInterval(() => {
+                setElapsedTime(Date.now() - lastTickRef.current)
+            }, 10)
+        }
+        return () => clearInterval(IntervalRef.current)
+    }, [isRunning])
     const start = () => {
-
+        setIsRunning(true)
     }
     const stop = () => {
-
+        setIsRunning(false)
     }
     const restart = () => {
-
+        setIsRunning(false)
+        setElapsedTime(0)
+        lastTickRef.current = Date.now()
+    }
+    function timeFormat() {
+        const H = Math.floor(elapsedTime / (1000 * 60 * 60))
+        const M = Math.floor((elapsedTime / (1000 * 60)) % 60)
+        const S = Math.floor((elapsedTime / (1000)) % 60)
+        return `${M.toString().padStart(2, '0')}:${S.toString().padStart(2, '0')}`
     }
     return (
         <View style={styles.container}>
             <View style={styles.innerContainer}>
-                <Text style={{ fontSize: 60, color: 'black' }}>00:00:00</Text>
+                <Text style={{ fontSize: 60, color: 'black' }}>{timeFormat()}</Text>
                 <View style={styles.bar}>
-                    <Pressable><Text style={[styles.text, styles.start]}>start</Text></Pressable>
-                    <Pressable><Text style={[styles.text, styles.stop]}>stop</Text></Pressable>
-                    <Pressable><Text style={[styles.text, styles.restart]}>reset</Text></Pressable>
+                    <Pressable onPress={start}><Text style={[styles.text, styles.start]}>start</Text></Pressable>
+                    <Pressable onPress={stop}><Text style={[styles.text, styles.stop]}>stop</Text></Pressable>
+                    <Pressable onPress={restart}><Text style={[styles.text, styles.restart]}>reset</Text></Pressable>
                 </View>
             </View>
         </View>
@@ -72,5 +92,4 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         textAlign: 'center'
     }
-
 })
