@@ -1,15 +1,17 @@
-import { View, Text, StyleSheet, Pressable } from "react-native"
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
 import { useState, useEffect, useRef } from "react"
 const CountDown = () => {
     const [isRunning, setIsRunning] = useState(false)
     const lastTickRef = useRef(null)
     const [elapsedTime, setElapsedTime] = useState(0)
     const IntervalRef = useRef(null)
+
     useEffect(() => {
         if (isRunning) {
             lastTickRef.current = Date.now()
             IntervalRef.current = setInterval(() => {
                 setElapsedTime(Date.now() - lastTickRef.current)
+
             }, 10)
         }
         return () => clearInterval(IntervalRef.current)
@@ -23,7 +25,6 @@ const CountDown = () => {
     const restart = () => {
         setIsRunning(false)
         setElapsedTime(0)
-        lastTickRef.current = Date.now()
     }
     function timeFormat() {
         const H = Math.floor(elapsedTime / (1000 * 60 * 60))
@@ -36,9 +37,9 @@ const CountDown = () => {
             <View style={styles.innerContainer}>
                 <Text style={{ fontSize: 60, color: 'black' }}>{timeFormat()}</Text>
                 <View style={styles.bar}>
-                    <Pressable onPress={start}><Text style={[styles.text, styles.start]}>start</Text></Pressable>
-                    <Pressable onPress={stop}><Text style={[styles.text, styles.stop]}>stop</Text></Pressable>
-                    <Pressable onPress={restart}><Text style={[styles.text, styles.restart]}>reset</Text></Pressable>
+                    <TouchableOpacity onPress={start}><Text style={[styles.text, styles.start]}>start</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={stop}><Text style={[styles.text, styles.stop]}>stop</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={restart}><Text style={[styles.text, styles.restart]}>reset</Text></TouchableOpacity>
                 </View>
             </View>
         </View>
