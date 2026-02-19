@@ -5,15 +5,22 @@ const CountDown = () => {
     const lastTickRef = useRef(null)
     const [elapsedTime, setElapsedTime] = useState(0)
     const IntervalRef = useRef(null)
+    const lastDateRef = useRef(null)
+    const checkStopRef = useRef(false)
 
     useEffect(() => {
         if (isRunning) {
-            lastTickRef.current = Date.now()
+            if (checkStopRef.current) {
+                lastTickRef.current += Date.now() - lastDateRef.current
+            }
+            else
+                lastTickRef.current = Date.now()
             IntervalRef.current = setInterval(() => {
+                lastDateRef.current = Date.now()
                 setElapsedTime(Date.now() - lastTickRef.current)
-
-            }, 10)
+            }, 1)
         }
+
         return () => clearInterval(IntervalRef.current)
     }, [isRunning])
     const start = () => {
@@ -21,10 +28,13 @@ const CountDown = () => {
     }
     const stop = () => {
         setIsRunning(false)
+        if (isRunning)
+            checkStopRef.current = true
     }
     const restart = () => {
         setIsRunning(false)
         setElapsedTime(0)
+        checkStopRef.current = false
     }
     function timeFormat() {
         const H = Math.floor(elapsedTime / (1000 * 60 * 60))
